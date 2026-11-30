@@ -15,6 +15,7 @@ import {
   type TrailRouteEstimateMode,
   type TrailRouteEstimateResult,
 } from "@/lib/estimateTrailRoute";
+import { zoneColorForOrderIndex } from "@/lib/zoneMapColors";
 
 import {
   COUNTRIES,
@@ -281,6 +282,25 @@ export default function Dashboard() {
       chains.filter((c) => c.zone_id === activeZoneId).map((c) => c.id),
     );
   }, [chains, activeZoneId]);
+
+  const zoneColorById = useMemo(() => {
+    const map: Record<string, string> = {};
+    for (const z of visibleZones) {
+      if (selectedRegionId && z.region_id !== selectedRegionId) continue;
+      map[z.id] = zoneColorForOrderIndex(z.order_index);
+    }
+    return map;
+  }, [visibleZones, selectedRegionId]);
+
+  const chainZoneColors = useMemo(() => {
+    const map: Record<string, string> = {};
+    for (const c of visibleChains) {
+      if (!c.zone_id) continue;
+      const color = zoneColorById[c.zone_id];
+      if (color) map[c.id] = color;
+    }
+    return map;
+  }, [visibleChains, zoneColorById]);
 
   const reloadAdminData = useCallback(async () => {
     const [pr, gr] = await Promise.all([
@@ -2622,6 +2642,7 @@ export default function Dashboard() {
       trailStops={trailStops}
       trailImages={trailImages}
       zones={visibleZones}
+      zoneColorById={zoneColorById}
       selectedZoneId={activeZoneId}
       onSelectZone={setSelectedZoneId}
       onCreateZone={createZone}
@@ -2746,6 +2767,8 @@ export default function Dashboard() {
       selectedChainId={selectedChainId}
       selectedTrailId={selectedTrailId}
       zoneChainIds={selectedZoneChainIds}
+      zones={visibleZones}
+      chainZoneColors={chainZoneColors}
       chainStepsReady={!!selectedChainId && stepsLoadedForChainId === selectedChainId}
       selectedStepId={selectedStepId}
       selectedTreasureId={selectedTreasureId}

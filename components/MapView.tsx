@@ -1,7 +1,7 @@
 // Clean MapView implementation (avoids duplicate-file issue).
 "use client";
 
-import { PuzzleChain, PuzzleStep, Region, Trail, TrailStop, Treasure } from "@/types/database";
+import { PuzzleChain, PuzzleStep, Region, Trail, TrailStop, Treasure, Zone } from "@/types/database";
 import type { MapHover } from "@/types/mapUi";
 import type { Country } from "@/lib/countries";
 import {
@@ -19,6 +19,7 @@ import MyLocationIcon from "@mui/icons-material/MyLocation";
 import { Alert, Box, Fab, Snackbar, Typography } from "@mui/material";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { mapMarkerIcon, chainMapMarkerIcon } from "@/lib/mapMarkerIcon";
+import { zoneColorForOrderIndex } from "@/lib/zoneMapColors";
 
 type Props = {
   countries: Country[];
@@ -37,6 +38,10 @@ type Props = {
   selectedTrailId: string | null;
   /** Location ids in the selected Explore zone; other locations are dimmed. Null when no zone is selected. */
   zoneChainIds?: Set<string> | null;
+  /** Region zones — used to color location markers by zone. */
+  zones?: Zone[];
+  /** Optional precomputed fill color per location id (overrides zones lookup). */
+  chainZoneColors?: Record<string, string>;
   /** True once the steps fetch for the selected chain has completed. */
   chainStepsReady: boolean;
   selectedStepId: string | null;
@@ -244,6 +249,8 @@ export default function MapView(props: Props) {
     selectedChainId,
     selectedTrailId,
     zoneChainIds = null,
+    zones = [],
+    chainZoneColors = {},
     chainStepsReady,
     onHoverChange,
     placement,
@@ -514,6 +521,22 @@ export default function MapView(props: Props) {
     [regionChains],
   );
 
+  const zoneColorByZoneId = useMemo(() => {
+    const map: Record<string, string> = {};
+    for (const z of zones) {
+      if (selectedRegionId && z.region_id !== selectedRegionId) continue;
+      map[z.id] = zoneColorForOrderIndex(z.order_index);
+    }
+    return map;
+  }, [zones, selectedRegionId]);
+
+  const colorForChain = (chainId: string, zoneId: string | null) => {
+    const fromProp = chainZoneColors[chainId];
+    if (fromProp) return fromProp;
+    if (!zoneId) return null;
+    return zoneColorByZoneId[zoneId] ?? null;
+  };
+
   const treasuresWithCoords = useMemo(
     () =>
       treasures.filter(
@@ -638,11 +661,15 @@ export default function MapView(props: Props) {
                 (!!selectedChainId && !isSelected) ||
                 !!selectedTrailId ||
                 (!selectedChainId && !!zoneChainIds && !zoneChainIds.has(c.id));
+              const zoneFill = colorForChain(c.id, c.zone_id);
               return (
                 <Marker
-                  key={c.id}
+                  key={`${c.id}:${zoneFill ?? "default"}`}
                   position={[c.latitude, c.longitude]}
-                  icon={chainMapMarkerIcon(c.optional !== false)}
+                  icon={chainMapMarkerIcon(
+                    zoneFill ? false : c.optional === true,
+                    zoneFill,
+                  )}
                   opacity={dimmed ? 0.65 : 1}
                   zIndexOffset={dimmed ? -1000 : 0}
                   eventHandlers={{
@@ -657,11 +684,15 @@ export default function MapView(props: Props) {
 
           {!!selectedTrailId &&
             trailStopChains.map(({ chain: c, optional }) => {
+              const zoneFill = colorForChain(c.id, c.zone_id);
               return (
                 <Marker
-                  key={`trail-stop-${c.id}`}
+                  key={`trail-stop-${c.id}:${zoneFill ?? "default"}`}
                   position={[c.latitude, c.longitude]}
-                  icon={chainMapMarkerIcon(optional)}
+                  icon={chainMapMarkerIcon(
+                    zoneFill ? false : optional,
+                    zoneFill,
+                  )}
                   eventHandlers={{
                     click: () => onSelectChain(c.id),
                     mouseover: () =>

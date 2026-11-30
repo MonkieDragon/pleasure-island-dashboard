@@ -96,6 +96,8 @@ type Props = {
   trailStops: TrailStop[];
   trailImages: TrailImage[];
   zones: Zone[];
+  /** Map legend colors keyed by zone id (from Dashboard). */
+  zoneColorById?: Record<string, string>;
   selectedZoneId: string | null;
   onSelectZone: (id: string | null) => void;
   onCreateZone: (input: { name: string; regionId: string }) => Promise<void>;
@@ -689,6 +691,7 @@ export default function Sidebar({
   trailStops,
   trailImages,
   zones,
+  zoneColorById = {},
   selectedZoneId,
   onSelectZone,
   onCreateZone,
@@ -2139,21 +2142,16 @@ export default function Sidebar({
                 >
                   <Stack spacing={1}>
                     <Typography variant="caption" color="text.secondary">
-                      Zones group Explore locations so players get finishable goals
-                      (e.g. &quot;4 of 12 solved in Old Town&quot;). Locations on a
-                      trail show locked in Explore and don&apos;t count.
+                      Zones group locations into finishable areas. Map markers use
+                      the zone colour (see swatch). Reassign a location under
+                      Location details → Explore zone.
                     </Typography>
                     <List dense sx={{ py: 0 }}>
                       {regionZones.map((z, index) => {
                         const members = regionChains.filter((c) => c.zone_id === z.id);
-                        const playable = members.filter(
+                        const published = members.filter(
                           (c) =>
-                            c.explore_visible !== false &&
-                            c.ready_to_publish &&
-                            !chainIdsOnAnyTrail.has(c.id),
-                        ).length;
-                        const locked = members.filter(
-                          (c) => c.explore_visible !== false && chainIdsOnAnyTrail.has(c.id),
+                            c.explore_visible !== false && c.ready_to_publish,
                         ).length;
                         const isSelected = selectedZoneId === z.id;
                         return (
@@ -2169,6 +2167,20 @@ export default function Sidebar({
                                     : 0.72,
                               }}
                             >
+                              <Box
+                                aria-hidden
+                                sx={{
+                                  width: 12,
+                                  height: 12,
+                                  borderRadius: "50%",
+                                  bgcolor: zoneColorById[z.id] ?? "grey.500",
+                                  border: "1px solid",
+                                  borderColor: "common.white",
+                                  boxShadow: 1,
+                                  flexShrink: 0,
+                                  mr: 1,
+                                }}
+                              />
                               <ListItemText
                                 primary={
                                   <Typography
@@ -2178,7 +2190,7 @@ export default function Sidebar({
                                     {z.name}
                                   </Typography>
                                 }
-                                secondary={`${playable} playable${locked > 0 ? ` · ${locked} locked (on a trail)` : ""}`}
+                                secondary={`${members.length} locations · ${published} published`}
                                 sx={{ minWidth: 0, mr: 1 }}
                               />
                               <IconButton
