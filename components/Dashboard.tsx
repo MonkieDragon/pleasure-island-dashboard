@@ -15,7 +15,7 @@ import {
   type TrailRouteEstimateMode,
   type TrailRouteEstimateResult,
 } from "@/lib/estimateTrailRoute";
-import { zoneColorForOrderIndex } from "@/lib/zoneMapColors";
+import { isZoneHexColor, zoneDisplayColor } from "@/lib/zoneMapColors";
 
 import {
   COUNTRIES,
@@ -287,7 +287,7 @@ export default function Dashboard() {
     const map: Record<string, string> = {};
     for (const z of visibleZones) {
       if (selectedRegionId && z.region_id !== selectedRegionId) continue;
-      map[z.id] = zoneColorForOrderIndex(z.order_index);
+      map[z.id] = zoneDisplayColor(z);
     }
     return map;
   }, [visibleZones, selectedRegionId]);
@@ -1686,6 +1686,7 @@ export default function Dashboard() {
         name,
         region_id: input.regionId,
         order_index: nextOrder,
+        color: zoneDisplayColor({ order_index: nextOrder, color: null }),
         ready_to_publish: false,
       })
       .select("*")
@@ -1694,6 +1695,19 @@ export default function Dashboard() {
     const zone = data as Zone;
     setZones((prev) => [...prev, zone]);
     setSelectedZoneId(zone.id);
+  };
+
+  const setZoneColor = async (zoneId: string, color: string) => {
+    const next = color.trim();
+    if (!isZoneHexColor(next)) throw new Error("Colour must be #RRGGBB.");
+    const { error } = await supabase
+      .from("zones")
+      .update({ color: next })
+      .eq("id", zoneId);
+    if (error) throw new Error(formatSupabaseError(error));
+    setZones((prev) =>
+      prev.map((z) => (z.id === zoneId ? { ...z, color: next } : z)),
+    );
   };
 
   const renameZone = async (zoneId: string, name: string) => {
@@ -2647,6 +2661,7 @@ export default function Dashboard() {
       onSelectZone={setSelectedZoneId}
       onCreateZone={createZone}
       onRenameZone={renameZone}
+      onSetZoneColor={setZoneColor}
       onSetZoneReadyToPublish={setZoneReadyToPublish}
       onSetZoneImage={setZoneImage}
       onRemoveZoneImage={removeZoneImage}

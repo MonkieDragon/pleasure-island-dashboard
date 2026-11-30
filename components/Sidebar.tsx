@@ -102,6 +102,7 @@ type Props = {
   onSelectZone: (id: string | null) => void;
   onCreateZone: (input: { name: string; regionId: string }) => Promise<void>;
   onRenameZone: (zoneId: string, name: string) => Promise<void>;
+  onSetZoneColor: (zoneId: string, color: string) => Promise<void>;
   onSetZoneReadyToPublish: (zoneId: string, ready: boolean) => Promise<void>;
   onSetZoneImage: (input: { zoneId: string; file: File }) => Promise<void> | void;
   onRemoveZoneImage: (input: { zoneId: string }) => Promise<void> | void;
@@ -696,6 +697,7 @@ export default function Sidebar({
   onSelectZone,
   onCreateZone,
   onRenameZone,
+  onSetZoneColor,
   onSetZoneReadyToPublish,
   onSetZoneImage,
   onRemoveZoneImage,
@@ -2168,10 +2170,14 @@ export default function Sidebar({
                               }}
                             >
                               <Box
-                                aria-hidden
+                                component="label"
+                                title="Change zone colour"
+                                onClick={(e) => e.stopPropagation()}
+                                onMouseDown={(e) => e.stopPropagation()}
                                 sx={{
-                                  width: 12,
-                                  height: 12,
+                                  position: "relative",
+                                  width: 16,
+                                  height: 16,
                                   borderRadius: "50%",
                                   bgcolor: zoneColorById[z.id] ?? "grey.500",
                                   border: "1px solid",
@@ -2179,8 +2185,35 @@ export default function Sidebar({
                                   boxShadow: 1,
                                   flexShrink: 0,
                                   mr: 1,
+                                  cursor: "pointer",
+                                  overflow: "hidden",
                                 }}
-                              />
+                              >
+                                <Box
+                                  component="input"
+                                  type="color"
+                                  aria-label={`Colour for ${z.name}`}
+                                  value={zoneColorById[z.id] ?? "#1976d2"}
+                                  disabled={zoneBusy}
+                                  onChange={(e) => {
+                                    const next = e.target.value;
+                                    void runZoneAction(() =>
+                                      onSetZoneColor(z.id, next),
+                                    );
+                                  }}
+                                  onClick={(e) => e.stopPropagation()}
+                                  sx={{
+                                    position: "absolute",
+                                    inset: 0,
+                                    opacity: 0,
+                                    width: "100%",
+                                    height: "100%",
+                                    border: 0,
+                                    padding: 0,
+                                    cursor: "pointer",
+                                  }}
+                                />
+                              </Box>
                               <ListItemText
                                 primary={
                                   <Typography

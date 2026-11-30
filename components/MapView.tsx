@@ -19,7 +19,7 @@ import MyLocationIcon from "@mui/icons-material/MyLocation";
 import { Alert, Box, Fab, Snackbar, Typography } from "@mui/material";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { mapMarkerIcon, chainMapMarkerIcon } from "@/lib/mapMarkerIcon";
-import { zoneColorForOrderIndex } from "@/lib/zoneMapColors";
+import { zoneDisplayColor } from "@/lib/zoneMapColors";
 
 type Props = {
   countries: Country[];
@@ -525,7 +525,7 @@ export default function MapView(props: Props) {
     const map: Record<string, string> = {};
     for (const z of zones) {
       if (selectedRegionId && z.region_id !== selectedRegionId) continue;
-      map[z.id] = zoneColorForOrderIndex(z.order_index);
+      map[z.id] = zoneDisplayColor(z);
     }
     return map;
   }, [zones, selectedRegionId]);

@@ -10,7 +10,7 @@ export type Database = {
   // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
-    PostgrestVersion: "14.5"
+    PostgrestVersion: "14.17"
   }
   graphql_public: {
     Tables: {
@@ -590,6 +590,7 @@ export type Database = {
       }
       zones: {
         Row: {
+          color: string | null
           created_at: string
           id: string
           image_path: string | null
@@ -599,6 +600,7 @@ export type Database = {
           region_id: string
         }
         Insert: {
+          color?: string | null
           created_at?: string
           id?: string
           image_path?: string | null
@@ -608,6 +610,7 @@ export type Database = {
           region_id: string
         }
         Update: {
+          color?: string | null
           created_at?: string
           id?: string
           image_path?: string | null
