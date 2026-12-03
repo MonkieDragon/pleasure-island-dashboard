@@ -33,11 +33,13 @@ It is a **game authoring and operational tool** used to design physical-location
 
 This is a **game for exploring real places** through puzzles — not a day-trip itinerary app.
 
+Current product focus: **self-guided scooter puzzle adventures**, launching in Siquijor, then other scooter-friendly regions. Trails are the product; side finds are free optional extras.
+
 Players:
 
 - select a region
-- **pick an adventure (trail)** and follow ordered puzzle locations, **or**
-- **Explore** the map and discover puzzle pins wherever they go
+- **pick an adventure (trail)** and follow ordered puzzle locations; the route stays secret and each stop is revealed as the previous one is solved
+- optionally solve free **side finds** (single-location puzzle pins) shown on the same map
 - complete ordered steps (clues) at each location
 - interact with real-world objects (QR codes, plaques, landmarks)
 
@@ -48,8 +50,9 @@ Players:
 1. Player selects a region (e.g. Chiang Mai, Cebu)
 2. Player either:
    - selects a **trail** (curated puzzle adventure), or
-   - opens **Explore** and picks a published map pin
+   - taps a **side find** pin on the same map
 3. On a trail, for each location (in order):
+   - Player is shown the next stop (name, distance, directions) once the previous stop is solved
    - Player travels to that location
    - Player completes that location’s ordered steps
 4. Steps may involve:
@@ -122,16 +125,17 @@ For generating region / trail / location / step content, follow `.agents/skills/
 - **step** — ordered gameplay clue inside a location
 - **trail** (`trails` + `trail_stops`) — ordered playlist of locations; a curated **puzzle adventure**. This is what players browse and play.
 - **treasure** — optional reward system (not core gameplay)
-- **zone** (`zones`, `puzzle_chains.zone_id`) — named geographic group of locations within a region (e.g. Old Town, Nimman). Used only by player **Explore** as finishable progress buckets. Not a trail, not a region.
+- **zone** (`zones`, `puzzle_chains.zone_id`) — named geographic group of locations within a region (e.g. Old Town, Nimman). Used only by player **Explore** (side finds) as finishable progress buckets. Not a trail, not a region.
 
 Rules:
 
 - A location may appear on **multiple trails** (shared spine across related adventures). A location may appear at most once per trail.
-- `trail_stops.optional` marks skippable stops inside a trail (distinct from `puzzle_chains.optional`, which is Explore “side find”).
+- `trail_stops.optional` marks skippable stops inside a trail (distinct from `puzzle_chains.optional`, which marks a side find as an extra, lower-priority pin).
 - `puzzle_chains.steps_unordered` (default false): when true, players answer the location’s questions in any order from a list. Leading info steps still play first; info steps after a question belong to that question and show once it is answered.
-- `puzzle_chains.explore_visible` controls Explore: when true, a published location appears on the Explore map. When false, the location is **trail-only** (narrative glue / exclusive mystery beats).
-- Explore and trails are separate modes with separate progress. A location on a published trail appears in Explore as a **locked teaser** (“Part of a trail — view trail”): it cannot be played in Explore and does not count toward zone progress. Only Explore-visible locations not on any published trail are playable in Explore.
-- Zones: each location belongs to at most one zone (same region). Zones have their own `ready_to_publish`; a region with no published zones shows Explore as one flat map.
+- `puzzle_chains.explore_visible` controls Explore (shown to players as **side finds**): when true, a published location that is not on any published trail appears as a free side-find pin on the region map. When false, the location is **trail-only** (narrative glue / exclusive mystery beats).
+- There is no separate Explore mode in the player app: trails and side finds share one region map, with separate progress. Locations on a published trail are **never** shown as pins before play (secret routes): browse shows only trail start points, and stops are revealed as the player progresses (or via an explicit "show all stops (spoilers)" toggle on trail detail). They never count toward zone progress.
+- Trail detail describes the route honestly without spoiling it: stop-type summary from `puzzle_chains.place_type`, and well-known stops named via `trails.highlights`.
+- Zones: each location belongs to at most one zone (same region). Zones have their own `ready_to_publish`; side finds in a published zone show zone progress ("Lazi 2/5") and a zone-complete screen. A region with no published zones has no zone progress.
 - Trail progress / purchase keys use **trail id**. Explore progress is keyed by **location (chain) id** and stored separately on the player device.
 - `ready_to_publish` exists on trails, locations (`puzzle_chains`), and steps. The player catalog is published trails only; unpublished locations stay dashboard-side.
 - Trail metadata (description, duration, distance, transport, free/paid, cover image) lives on **trails**, not on locations. Frame trails as adventures (puzzle play), not day-trip itineraries.

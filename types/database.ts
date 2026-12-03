@@ -66,8 +66,15 @@ export type PlaceType =
   | "landmark"
   | "art"
   | "eatery"
+  | "bar"
   | "market"
   | "nature"
+  | "waterfall"
+  | "beach"
+  | "viewpoint"
+  | "cave"
+  | "spring"
+  | "religious"
   | "shop"
   | "other";
 
@@ -75,8 +82,15 @@ export const PLACE_TYPES: readonly PlaceType[] = [
   "landmark",
   "art",
   "eatery",
+  "bar",
   "market",
   "nature",
+  "waterfall",
+  "beach",
+  "viewpoint",
+  "cave",
+  "spring",
+  "religious",
   "shop",
   "other",
 ] as const;
@@ -84,9 +98,16 @@ export const PLACE_TYPES: readonly PlaceType[] = [
 export const PLACE_TYPE_LABELS: Record<PlaceType, string> = {
   landmark: "Landmark",
   art: "Art",
-  eatery: "Eatery",
+  eatery: "Eatery / cafe",
+  bar: "Bar",
   market: "Market",
   nature: "Nature",
+  waterfall: "Waterfall",
+  beach: "Beach",
+  viewpoint: "Viewpoint",
+  cave: "Cave",
+  spring: "Spring / pool",
+  religious: "Church / temple",
   shop: "Shop",
   other: "Other",
 };
