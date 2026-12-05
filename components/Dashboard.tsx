@@ -67,7 +67,7 @@ const emptyNewChainDraft = (): NewChainDraft => ({
   title: "",
   lat: "",
   lng: "",
-  optional: true,
+  optional: false,
   exploreVisible: true,
   placeType: "other",
 });
@@ -2665,7 +2665,6 @@ export default function Dashboard() {
       onSetZoneReadyToPublish={setZoneReadyToPublish}
       onSetZoneImage={setZoneImage}
       onRemoveZoneImage={removeZoneImage}
-      onMoveZone={moveZone}
       onDeleteZone={deleteZone}
       onSetChainZone={setChainZone}
       selectedRegionId={selectedRegionId}
@@ -2748,7 +2747,6 @@ export default function Dashboard() {
       onRenameChain={renameChain}
       onRenameTrail={renameTrail}
       onSetChainOptional={setChainOptional}
-      onSetChainExploreVisible={setChainExploreVisible}
       onSetChainStepsUnordered={setChainStepsUnordered}
       onSetChainPlaceType={setChainPlaceType}
       onUpdateTrailMetadata={updateTrailMetadata}

@@ -25,8 +25,6 @@ import type { MapHover } from "@/types/mapUi";
 import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 import CloseIcon from "@mui/icons-material/Close";
 import DragIndicatorIcon from "@mui/icons-material/DragIndicator";
-import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
-import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
 import LockIcon from "@mui/icons-material/Lock";
 import ZoomInMapIcon from "@mui/icons-material/ZoomInMap";
 import {
@@ -106,7 +104,6 @@ type Props = {
   onSetZoneReadyToPublish: (zoneId: string, ready: boolean) => Promise<void>;
   onSetZoneImage: (input: { zoneId: string; file: File }) => Promise<void> | void;
   onRemoveZoneImage: (input: { zoneId: string }) => Promise<void> | void;
-  onMoveZone: (zoneId: string, direction: -1 | 1) => Promise<void>;
   onDeleteZone: (zoneId: string) => Promise<void>;
   onSetChainZone: (chainId: string, zoneId: string | null) => Promise<void>;
   selectedRegionId: string | null;
@@ -217,10 +214,6 @@ type Props = {
   onRenameChain: (chainId: string, title: string) => Promise<void>;
   onRenameTrail: (trailId: string, title: string) => Promise<void>;
   onSetChainOptional: (chainId: string, optional: boolean) => Promise<void>;
-  onSetChainExploreVisible: (
-    chainId: string,
-    exploreVisible: boolean,
-  ) => Promise<void>;
   onSetChainStepsUnordered: (
     chainId: string,
     stepsUnordered: boolean,
@@ -398,9 +391,9 @@ function ReadyToPublishControl({
         <DialogContent>
           <Typography variant="body2" color="text.secondary">
             {nextReady
-              ? entityLabel === "location"
-                ? "Players will be able to see this location (if its region is live). All existing steps in this location will also be marked live."
-                : `Players will be able to see this ${entityLabel} (subject to parent region/location being live).`
+              ? entityLabel === "location" || entityLabel === "puzzle"
+                ? "Players will be able to see this puzzle (if its region is live). All existing steps in this puzzle will also be marked live."
+                : `Players will be able to see this ${entityLabel} (subject to parent region/puzzle being live).`
               : `Players will no longer see this ${entityLabel}.`}
           </Typography>
         </DialogContent>
@@ -701,7 +694,6 @@ export default function Sidebar({
   onSetZoneReadyToPublish,
   onSetZoneImage,
   onRemoveZoneImage,
-  onMoveZone,
   onDeleteZone,
   onSetChainZone,
   selectedRegionId,
@@ -765,7 +757,6 @@ export default function Sidebar({
   onRenameChain,
   onRenameTrail,
   onSetChainOptional,
-  onSetChainExploreVisible,
   onSetChainStepsUnordered,
   onSetChainPlaceType,
   onUpdateTrailMetadata,
@@ -892,7 +883,7 @@ export default function Sidebar({
     title: "",
     lat: "",
     lng: "",
-    optional: true as boolean,
+    optional: false as boolean,
     exploreVisible: true as boolean,
     placeType: "other" as PlaceType,
   });
@@ -1135,7 +1126,7 @@ export default function Sidebar({
         latitude,
         longitude,
         optional: chainOptional,
-        exploreVisible: chainExploreVisible,
+        exploreVisible: true,
         placeType: chainPlaceType,
       });
       onNewChainDraftChange(emptyChainDraft());
@@ -1317,18 +1308,6 @@ export default function Sidebar({
     }
   };
 
-  const setExploreVisible = async (exploreVisible: boolean) => {
-    if (!selectedChain) return;
-    setFlagBusy(true);
-    try {
-      await onSetChainExploreVisible(selectedChain.id, exploreVisible);
-    } catch (e) {
-      setCreateError(formatSupabaseError(e));
-    } finally {
-      setFlagBusy(false);
-    }
-  };
-
   const setStepsUnordered = async (stepsUnordered: boolean) => {
     if (!selectedChain) return;
     setFlagBusy(true);
@@ -1447,27 +1426,13 @@ export default function Sidebar({
           control={
             <Checkbox
               size="small"
-              checked={input.exploreVisible}
-              onChange={(e) =>
-                input.onChange({ ...draft, exploreVisible: e.target.checked })
-              }
-            />
-          }
-          label="Show in Explore"
-        />
-
-        <FormControlLabel
-          sx={{ mt: 0.5, ml: 0 }}
-          control={
-            <Checkbox
-              size="small"
               checked={input.optional}
               onChange={(e) =>
                 input.onChange({ ...draft, optional: e.target.checked })
               }
             />
           }
-          label="Side find (optional)"
+          label="Extra"
         />
 
         <FormControl size="small" fullWidth sx={{ mt: 1 }}>
@@ -1741,7 +1706,7 @@ export default function Sidebar({
               </Box>
             ) : createLocationMode ? (
               CreateOnMapForm({
-                heading: "Create location",
+                heading: "Create puzzle",
                 title: chainTitle,
                 lat: chainLat,
                 lng: chainLng,
@@ -1819,7 +1784,7 @@ export default function Sidebar({
                   <Stack spacing={2}>
                     {selectedRegion && !selectedRegion.ready_to_publish ? (
                       <Alert severity="info">
-                        This region is not published. Trails and locations inside it
+                        This region is not published. Puzzles and zones inside it
                         are hidden from players until the region is marked live.
                       </Alert>
                     ) : null}
@@ -1938,12 +1903,16 @@ export default function Sidebar({
                   section="locations"
                   expandedSection={expandedRegionSection}
                   onExpand={setExpandedRegionSection}
-                  title="Locations"
+                  title="Puzzles"
                   subtitle={`${regionChains.length}`}
                 >
                   <Stack spacing={1}>
                     <List dense sx={{ py: 0 }}>
-                      {regionChains.map((c) => (
+                      {regionChains.map((c) => {
+                        const zoneName = c.zone_id
+                          ? regionZones.find((z) => z.id === c.zone_id)?.name
+                          : null;
+                        return (
                         <ListItemButton
                           key={c.id}
                           selected={selectedChainId === c.id}
@@ -1970,25 +1939,29 @@ export default function Sidebar({
                               </Typography>
                             }
                             secondary={
-                              chainIdsOnAnyTrail.has(c.id)
-                                ? "On a trail"
-                                : "Unassigned"
+                              [
+                                zoneName ?? "No zone",
+                                c.optional ? "Extra" : null,
+                              ]
+                                .filter(Boolean)
+                                .join(" · ")
                             }
                             sx={{ minWidth: 0, mr: 1 }}
                           />
                           <ReadyToPublishControl
                             ready={c.ready_to_publish}
-                            entityLabel="location"
+                            entityLabel="puzzle"
                             onChange={(ready) =>
                               onSetChainReadyToPublish(c.id, ready)
                             }
                           />
                         </ListItemButton>
-                      ))}
+                        );
+                      })}
                     </List>
                     {regionChains.length === 0 && (
                       <Typography variant="caption" color="text.secondary">
-                        No locations in this region.
+                        No puzzles in this region.
                       </Typography>
                     )}
                     <Button
@@ -2001,7 +1974,7 @@ export default function Sidebar({
                         setCreateLocationMode(true);
                       }}
                     >
-                      Add location
+                      Add puzzle
                     </Button>
                     {regionSpotFeedback.length > 0 ? (
                       <Box sx={{ pt: 1 }}>
@@ -2017,6 +1990,7 @@ export default function Sidebar({
                   </Stack>
                 </EditorAccordion>
 
+                {false && (
                 <EditorAccordion
                   section="treasures"
                   expandedSection={expandedRegionSection}
@@ -2062,7 +2036,9 @@ export default function Sidebar({
                     </Button>
                   </Stack>
                 </EditorAccordion>
+                )}
 
+                {false && (
                 <EditorAccordion
                   section="trails"
                   expandedSection={expandedRegionSection}
@@ -2134,27 +2110,25 @@ export default function Sidebar({
                     </Button>
                   </Stack>
                 </EditorAccordion>
+                )}
 
                 <EditorAccordion
                   section="zones"
                   expandedSection={expandedRegionSection}
                   onExpand={setExpandedRegionSection}
-                  title="Explore zones"
+                  title="Zones"
                   subtitle={`${regionZones.length}`}
                 >
                   <Stack spacing={1}>
                     <Typography variant="caption" color="text.secondary">
-                      Zones group locations into finishable areas. Map markers use
-                      the zone colour (see swatch). Reassign a location under
-                      Location details → Explore zone.
+                      Zones group puzzles into finishable areas. Map markers use
+                      the zone colour (see swatch). Assign a puzzle under Puzzle
+                      details → Zone.
                     </Typography>
                     <List dense sx={{ py: 0 }}>
-                      {regionZones.map((z, index) => {
+                      {regionZones.map((z) => {
                         const members = regionChains.filter((c) => c.zone_id === z.id);
-                        const published = members.filter(
-                          (c) =>
-                            c.explore_visible !== false && c.ready_to_publish,
-                        ).length;
+                        const published = members.filter((c) => c.ready_to_publish).length;
                         const isSelected = selectedZoneId === z.id;
                         return (
                           <Box key={z.id}>
@@ -2223,31 +2197,9 @@ export default function Sidebar({
                                     {z.name}
                                   </Typography>
                                 }
-                                secondary={`${members.length} locations · ${published} published`}
+                                secondary={`${members.length} puzzles · ${published} live`}
                                 sx={{ minWidth: 0, mr: 1 }}
                               />
-                              <IconButton
-                                size="small"
-                                aria-label="Move zone up"
-                                disabled={zoneBusy || index === 0}
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  void runZoneAction(() => onMoveZone(z.id, -1));
-                                }}
-                              >
-                                <KeyboardArrowUpIcon fontSize="small" />
-                              </IconButton>
-                              <IconButton
-                                size="small"
-                                aria-label="Move zone down"
-                                disabled={zoneBusy || index === regionZones.length - 1}
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  void runZoneAction(() => onMoveZone(z.id, 1));
-                                }}
-                              >
-                                <KeyboardArrowDownIcon fontSize="small" />
-                              </IconButton>
                               <ReadyToPublishControl
                                 ready={z.ready_to_publish}
                                 entityLabel="zone"
@@ -2306,12 +2258,12 @@ export default function Sidebar({
                                   />
                                   <Box>
                                     <Typography variant="subtitle2" sx={{ mb: 0.5 }}>
-                                      Locations ({members.length})
+                                      Puzzles ({members.length})
                                     </Typography>
                                     {members.length === 0 ? (
                                       <Typography variant="caption" color="text.secondary">
-                                        No locations yet. Open a location and pick this
-                                        zone under Location details.
+                                        No puzzles yet. Open a puzzle and pick this
+                                        zone under Puzzle details.
                                       </Typography>
                                     ) : (
                                       <List dense disablePadding>
@@ -2328,13 +2280,12 @@ export default function Sidebar({
                                             <ListItemText
                                               primary={c.title}
                                               secondary={
-                                                c.explore_visible === false
-                                                  ? "Hidden from Explore"
-                                                  : chainIdsOnAnyTrail.has(c.id)
-                                                    ? "Locked in Explore (on a trail)"
-                                                    : c.ready_to_publish
-                                                      ? "Playable in Explore"
-                                                      : "Draft"
+                                                [
+                                                  c.ready_to_publish ? "Live" : "Draft",
+                                                  c.optional ? "Extra" : null,
+                                                ]
+                                                  .filter(Boolean)
+                                                  .join(" · ")
                                               }
                                             />
                                           </ListItemButton>
@@ -2363,7 +2314,7 @@ export default function Sidebar({
                     </List>
                     {regionZones.length === 0 && (
                       <Typography variant="caption" color="text.secondary">
-                        No zones yet. Without zones, Explore shows one flat map of
+                        No zones yet. Without zones, players see one flat map of
                         pins.
                       </Typography>
                     )}
@@ -2406,7 +2357,7 @@ export default function Sidebar({
                   <DialogTitle>Delete zone?</DialogTitle>
                   <DialogContent>
                     <Typography variant="body2">
-                      &quot;{selectedZone?.name}&quot; will be removed. Its locations
+                      &quot;{selectedZone?.name}&quot; will be removed. Its puzzles
                       stay in the region but will no longer belong to a zone.
                     </Typography>
                   </DialogContent>
@@ -2785,18 +2736,18 @@ export default function Sidebar({
               section="details"
               expandedSection={expandedChainSection}
               onExpand={setExpandedChainSection}
-              title="Location details"
+              title="Puzzle details"
               subtitle={chainDetailsSubtitle}
             >
               <Stack spacing={2}>
                 {selectedRegion && !selectedRegion.ready_to_publish ? (
                   <Alert severity="info">
-                    This region is not published. This location is hidden from players
+                    This region is not published. This puzzle is hidden from players
                     until the region is marked live.
                   </Alert>
                 ) : selectedChain && !selectedChain.ready_to_publish ? (
                   <Alert severity="info">
-                    This location is a draft and is hidden from players until marked
+                    This puzzle is a draft and is hidden from players until marked
                     live.
                   </Alert>
                 ) : null}
@@ -2817,25 +2768,12 @@ export default function Sidebar({
                       control={
                         <Checkbox
                           size="small"
-                          checked={selectedChain.explore_visible !== false}
-                          disabled={flagBusy}
-                          onChange={(e) =>
-                            void setExploreVisible(e.target.checked)
-                          }
-                        />
-                      }
-                      label="Show in Explore"
-                    />
-                    <FormControlLabel
-                      control={
-                        <Checkbox
-                          size="small"
-                          checked={selectedChain.optional !== false}
+                          checked={selectedChain.optional === true}
                           disabled={flagBusy}
                           onChange={(e) => void setOptional(e.target.checked)}
                         />
                       }
-                      label="Side find (optional)"
+                      label="Extra"
                     />
                     <FormControlLabel
                       control={
@@ -2873,10 +2811,10 @@ export default function Sidebar({
                       </Select>
                     </FormControl>
                     <FormControl size="small" sx={{ minWidth: 140 }} disabled={flagBusy}>
-                      <InputLabel id="zone-label">Explore zone</InputLabel>
+                      <InputLabel id="zone-label">Zone</InputLabel>
                       <Select
                         labelId="zone-label"
-                        label="Explore zone"
+                        label="Zone"
                         value={
                           selectedChain.zone_id &&
                           regionZones.some((z) => z.id === selectedChain.zone_id)
@@ -2939,7 +2877,7 @@ export default function Sidebar({
                   size="small"
                   onClick={onZoomToChain}
                 >
-                  Zoom to location
+                  Zoom to puzzle
                 </Button>
               </Stack>
             </EditorAccordion>
@@ -3053,7 +2991,7 @@ export default function Sidebar({
                 items={chainFeedback}
                 showWhere
                 onSetStatus={onSetFeedbackStatus}
-                emptyText="No open feedback for this location."
+                emptyText="No open feedback for this puzzle."
               />
             </EditorAccordion>
           </Box>
@@ -3093,7 +3031,7 @@ export default function Sidebar({
       >
         <DialogTitle>
           {selectedChainId
-            ? "Rename location"
+            ? "Rename puzzle"
             : selectedTrailId
               ? "Rename trail"
               : "Rename region"}
@@ -3134,12 +3072,12 @@ export default function Sidebar({
         open={deleteChainDialogOpen}
         onClose={() => !createBusy && setDeleteChainDialogOpen(false)}
       >
-        <DialogTitle>Delete location</DialogTitle>
+        <DialogTitle>Delete puzzle</DialogTitle>
         <DialogContent>
           <Typography variant="body2">
             {selectedChain
-              ? `Are you SURE you want to delete location ${selectedChain.title} and its ${sortedSteps.length} ${sortedSteps.length === 1 ? "step" : "steps"}?`
-              : "Are you SURE you want to delete this location?"}
+              ? `Are you SURE you want to delete puzzle ${selectedChain.title} and its ${sortedSteps.length} ${sortedSteps.length === 1 ? "step" : "steps"}?`
+              : "Are you SURE you want to delete this puzzle?"}
           </Typography>
           {createError && deleteChainDialogOpen ? (
             <Typography variant="body2" color="error" sx={{ mt: 2 }}>
