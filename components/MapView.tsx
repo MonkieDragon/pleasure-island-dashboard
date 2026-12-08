@@ -36,7 +36,7 @@ type Props = {
   selectedRegionId: string | null;
   selectedChainId: string | null;
   selectedTrailId: string | null;
-  /** Location ids in the selected Explore zone; other locations are dimmed. Null when no zone is selected. */
+  /** Location ids in the selected zone; other locations are dimmed. Null when no zone is selected. */
   zoneChainIds?: Set<string> | null;
   /** Region zones — used to color location markers by zone. */
   zones?: Zone[];

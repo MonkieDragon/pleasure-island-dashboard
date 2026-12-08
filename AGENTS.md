@@ -33,34 +33,30 @@ It is a **game authoring and operational tool** used to design physical-location
 
 This is a **game for exploring real places** through puzzles — not a day-trip itinerary app.
 
-Current product focus: **self-guided scooter puzzle adventures**, launching in Siquijor, then other scooter-friendly regions. Trails are the product; side finds are free optional extras.
+Current product: **puzzle locations grouped into zones**, launching in Siquijor (explored by scooter), then other regions. There is one game loop and no game modes.
 
 Players:
 
-- select a region
-- **pick an adventure (trail)** and follow ordered puzzle locations; the route stays secret and each stop is revealed as the previous one is solved
-- optionally solve free **side finds** (single-location puzzle pins) shown on the same map
-- complete ordered steps (clues) at each location
-- interact with real-world objects (QR codes, plaques, landmarks)
+- open a region
+- see its **zones** on the map, each with progress ("Lazi 2/5")
+- pick any **location** pin in any order and travel there
+- complete that location’s steps (clues), interacting with real-world objects (QR codes, plaques, landmarks)
+- finish zones by solving every location in them
 
 ---
 
 ## CORE GAME LOOP
 
-1. Player selects a region (e.g. Chiang Mai, Cebu)
-2. Player either:
-   - selects a **trail** (curated puzzle adventure), or
-   - taps a **side find** pin on the same map
-3. On a trail, for each location (in order):
-   - Player is shown the next stop (name, distance, directions) once the previous stop is solved
-   - Player travels to that location
-   - Player completes that location’s ordered steps
-4. Steps may involve:
+1. Player opens a region (the launch build opens Siquijor directly)
+2. The map shows zone clusters with progress; zooming in or tapping a zone shows its location pins
+3. Player taps a location, travels there, and plays its steps. Steps may involve:
    - reading instructions / narrative
    - scanning QR codes
    - physical observation tasks
    - answering questions
-5. Completing the trail unlocks progression and future rewards
+4. Solving a location ticks up its zone; solving every location in a zone completes the zone
+
+Planned, not built: **optional** locations (`puzzle_chains.optional`) that do not count toward zone completion. Today the flag only labels the location “Extra” in the player app.
 
 ---
 
@@ -114,32 +110,28 @@ Assume the Supabase CLI is available and this repo is linked to the hosted Pleas
 
 ## Region content generation
 
-For generating region / trail / location / step content, follow `.agents/skills/generate-region-content/`.
+For generating region / zone / location / step content, follow `.agents/skills/generate-region-content/`.
 
 ---
 
 # 3. DOMAIN TERMS (DO NOT RENAME)
 
 - **region** — geographic grouping (island / city area)
-- **chain** (`puzzle_chains`) — a **location**: a real-world map pin with ordered steps. UI says “location”.
+- **chain** (`puzzle_chains`) — a **location**: a real-world map pin with ordered steps. Code says location/chain; UI labels may say “puzzle”.
 - **step** — ordered gameplay clue inside a location
-- **trail** (`trails` + `trail_stops`) — ordered playlist of locations; a curated **puzzle adventure**. This is what players browse and play.
-- **treasure** — optional reward system (not core gameplay)
-- **zone** (`zones`, `puzzle_chains.zone_id`) — named geographic group of locations within a region (e.g. Old Town, Nimman). Used only by player **Explore** (side finds) as finishable progress buckets. Not a trail, not a region.
+- **zone** (`zones`, `puzzle_chains.zone_id`) — named geographic group of locations within a region (e.g. Lazi, San Juan). A finishable progress bucket on the player map. Not a region.
+- **treasure** — optional reward system (not core gameplay, not surfaced to players)
+- **trail** (`trails` + `trail_stops`) — **legacy**. Ordered playlist of locations from an earlier product. Tables, dashboard UI and some rows still exist; the player app does not surface trails. Do not author new trails or trail-based content unless explicitly asked.
 
 Rules:
 
-- A location may appear on **multiple trails** (shared spine across related adventures). A location may appear at most once per trail.
-- `trail_stops.optional` marks skippable stops inside a trail (distinct from `puzzle_chains.optional`, which marks a side find as an extra, lower-priority pin).
+- `ready_to_publish` exists on zones, locations (`puzzle_chains`) and steps. Unpublished rows stay dashboard-side.
+- A location appears on the player map when it is published, `explore_visible = true`, and not a stop on a published trail (legacy exclusion; Siquijor has no published trails). Keep `explore_visible` true for player-facing locations; the column name is legacy.
+- Every player-facing location belongs to exactly one zone in its region. Zones show progress ("Lazi 2/5") and a zone-complete screen. A region with no published zones has no zone progress.
+- `puzzle_chains.optional` labels a location “Extra”. It still counts toward zone totals today; excluding it is planned.
 - `puzzle_chains.steps_unordered` (default false): when true, players answer the location’s questions in any order from a list. Leading info steps still play first; info steps after a question belong to that question and show once it is answered.
-- `puzzle_chains.explore_visible` controls Explore (shown to players as **side finds**): when true, a published location that is not on any published trail appears as a free side-find pin on the region map. When false, the location is **trail-only** (narrative glue / exclusive mystery beats).
-- There is no separate Explore mode in the player app: trails and side finds share one region map, with separate progress. Locations on a published trail are **never** shown as pins before play (secret routes): browse shows only trail start points, and stops are revealed as the player progresses (or via an explicit "show all stops (spoilers)" toggle on trail detail). They never count toward zone progress.
-- Trail detail describes the route honestly without spoiling it: stop-type summary from `puzzle_chains.place_type`, and well-known stops named via `trails.highlights`.
-- Zones: each location belongs to at most one zone (same region). Zones have their own `ready_to_publish`; side finds in a published zone show zone progress ("Lazi 2/5") and a zone-complete screen. A region with no published zones has no zone progress.
-- Trail progress / purchase keys use **trail id**. Explore progress is keyed by **location (chain) id** and stored separately on the player device.
-- `ready_to_publish` exists on trails, locations (`puzzle_chains`), and steps. The player catalog is published trails only; unpublished locations stay dashboard-side.
-- Trail metadata (description, duration, distance, transport, free/paid, cover image) lives on **trails**, not on locations. Frame trails as adventures (puzzle play), not day-trip itineraries.
-- Never merge trail into chain or replace chain/step with “puzzle”.
+- Player progress is keyed by **location (chain) id** on the device.
+- Never merge or reinterpret these terms, or replace chain/step with “puzzle”. Player-facing copy may call a location a puzzle.
 
 ---
 
@@ -184,14 +176,14 @@ The ONLY place allowed to:
 
 Region view sections:
 
-- Locations (add location)
+- Puzzles (locations; add location)
 - Treasures (add treasure)
-- Trails (add trail)
-- Explore zones (add zone; rename, cover image, reorder, publish; locations pick their zone under Location details)
+- Trails (legacy; add trail)
+- Zones (add zone; rename, colour, cover image, reorder, publish; locations pick their zone under Puzzle details)
 
-When a trail is selected: edit trail details + reorder stops (locations); mark stops optional.
+When a location is selected: edit location (Puzzle details) + reorder steps.
 
-When a location is selected: edit location + reorder steps.
+When a trail is selected (legacy): edit trail details + reorder stops (locations); mark stops optional.
 
 ---
 
@@ -247,7 +239,7 @@ Responsibilities:
   - AND have latitude + longitude
   - draggable
 
-## TRAILS (PLAYER PLAYLIST)
+## TRAILS (LEGACY)
 
 - when a trail is selected: markers for that trail’s locations + polyline in stop order
 

@@ -225,7 +225,7 @@ export default function Dashboard() {
   const [selectedTrailId, setSelectedTrailId] = useState<string | null>(null);
   /** Trail to restore when backing out of a location opened from that trail. */
   const [trailReturnId, setTrailReturnId] = useState<string | null>(null);
-  /** Explore zone expanded in the region's Zones section (dims other locations on the map). */
+  /** Zone expanded in the region's Zones section (dims other locations on the map). */
   const [selectedZoneId, setSelectedZoneId] = useState<string | null>(null);
 
   const accessibleRegions = useMemo(() => {

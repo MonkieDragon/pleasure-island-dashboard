@@ -66,7 +66,7 @@ FROM trail_stops ts
 JOIN trail_map tm ON tm.trail_id = ts.trail_id
 WHERE c.id = ts.chain_id;
 
--- Side finds (no trail_stops) → San Juan
+-- Locations on no trail (no trail_stops) → San Juan
 WITH region AS (
   SELECT id FROM regions WHERE slug = 'siquijor'
 ),

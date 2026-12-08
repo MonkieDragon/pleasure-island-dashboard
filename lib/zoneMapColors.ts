@@ -1,4 +1,4 @@
-/** High-contrast map colors for Explore zones, keyed by order_index. */
+/** High-contrast map colors for zones, keyed by order_index. */
 const ZONE_PALETTE = [
   "#c62828", // San Juan
   "#1565c0", // Larena

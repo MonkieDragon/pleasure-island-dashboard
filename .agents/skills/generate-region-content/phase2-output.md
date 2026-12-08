@@ -1,29 +1,24 @@
 # Phase 2 output
 
-Expand **approved** Phase 1 trails into location + step drafts. Align with dashboard schema (`trails`, `trail_stops`, `puzzle_chains`, `puzzle_steps`). Do not insert into Supabase unless asked.
+Expand **approved** Phase 1 zones into location + step drafts. Align with dashboard schema (`zones`, `puzzle_chains`, `puzzle_steps`). Do not insert into Supabase unless asked.
 
-Domain: **trail** → ordered **locations** (chains) → ordered **steps**.
+Domain: **zone** → **locations** (chains, any order) → ordered **steps**.
 
-## Draft shape (per trail)
+## Draft shape (per zone)
 
 ```markdown
-# Phase 2 — <Trail title>
-**Mode:** walk | scooter
+# Phase 2 — <Zone name>
 **Region:** <name>
 
-## Trail metadata (draft)
-- title
-- description
-- transport_mode: walk | scooter
-- duration_minutes (estimate)
-- distance_km (estimate, optional)
-- is_free: true | false (entry fees at stops may still apply; flag in notes)
+## Locations
 
-## Locations (trail order)
-
-### Stop 1 — <Location title>
+### <Location title>
 - latitude / longitude (best effort; mark `verify_on_site` if unsure)
-- notes (access, tickets, scooter parking)
+- place_type (e.g. temple, waterfall, viewpoint, market)
+- explore_visible: true
+- optional: false (true only for a deliberate extra)
+- steps_unordered: false (true when the questions can be answered in any order)
+- notes (access, tickets, parking)
 - steps (order_index from 0):
 
 #### Step 0
@@ -57,8 +52,10 @@ Prefer simpler types unless assets exist or the user requests interactive.
 
 ## Constraints
 
-- Every Phase 1 location for the trail appears once as a stop
-- No location reused from another trail
+- Every Phase 1 location for the zone appears once
+- Each location belongs to this zone only
+- Every location should have at least one question step (an info-only location has nothing to solve)
+- No step may depend on having visited another location
 - Prefer on-site observation over trivia
 - If the user attaches photos, rewrite steps to match visible detail
 

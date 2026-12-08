@@ -13,24 +13,24 @@ Do NOT introduce new abstractions.
 Do NOT rename core domain entities:
 
 - region
-- chain (UI: location)
+- chain (a location; UI may say “puzzle”)
 - step
-- trail (ordered playlist of locations; player-facing)
+- zone (geographic group of locations within a region; progress bucket)
 - treasure (optional system only)
-- zone (Explore-only geographic group of locations within a region)
+- trail (legacy ordered playlist of locations; not in the current player product)
 
 ---
 
 # DOMAIN RULES
 
-- chain = real-world map location (UI says “location”)
+- chain = real-world map location; the player’s puzzle pin
 - step = ordered gameplay clue inside a chain/location
 - region = geographic grouping of locations
-- trail = ordered playlist of locations; what players browse and play
+- zone = named geographic group of locations within a region; players finish zones by solving their locations
 - treasure = optional reward system (not core gameplay)
-- zone = named geographic group of locations within a region, used only for player Explore progress
+- trail = legacy ordered playlist of locations; tables and dashboard UI remain, players never see trails
 
-Never merge or reinterpret these concepts. A location may appear on multiple trails (shared spine) but at most once per trail.
+Never merge or reinterpret these concepts. Do not author new trail content unless explicitly asked.
 
 ---
 
@@ -77,7 +77,7 @@ MapView is ONLY responsible for rendering:
 
 - chains as markers
 - optional step markers (only if lat/lng exist)
-- polyline trails (derived from ordered steps)
+- step polylines (derived from ordered steps)
 
 MapView must NOT:
 

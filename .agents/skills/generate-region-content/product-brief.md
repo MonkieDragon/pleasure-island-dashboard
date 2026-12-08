@@ -2,44 +2,40 @@
 
 Pleasure Island is a **game for exploring real places** through puzzles.
 
-> Pick an adventure and follow it, or explore the map and discover puzzles wherever you go.
+> Open the map, pick any puzzle nearby, go there and solve it. Finish every puzzle in an area to complete the zone.
 
 ## Intent
 
 - Curate **puzzle locations** worth experiencing in a region — not list everything, and not sell generic day-trip routes
-- One trail = one **puzzle adventure** (walk or scooter; usually a day or less)
-- Player flow: region → trail (ordered locations → steps) **or** Explore (map pins with `explore_visible`)
-- Trails may reuse shared Explore pins; trail-only locations (`explore_visible = false`) hold narrative glue or exclusive mystery beats
+- Group locations into **zones**: named geographic areas (e.g. Lazi, San Juan) that act as progress buckets ("Lazi 2/5")
+- One game loop, no game modes: region map → zone → location → steps
+- Players choose locations in any order; nothing is gated behind another location
 
 ## What we are building
 
-Curated **puzzle adventures** grounded in real places:
+1. Start from classic place clusters (old town, waterfall area, coastal stretch) as geography hints
+2. Shape those clusters into zones a player can finish in a session
+3. Turn each place into a location with gameplay steps — destinations are puzzles, not checklist pins
 
-1. Start from classic place clusters (old city, mountain day, waterfall outing) as geography hints
-2. Turn each stop into a location with gameplay steps — destinations are puzzles, not checklist pins
-3. Compose trails that stitch shared pins and (when needed) trail-only narrative stops
-4. Allow locations on multiple related adventures (e.g. Doi Inthanon · Classic / Kew Mae Pan)
+Launch region: **Siquijor** (explored by scooter). Other regions follow the same model.
 
-## Transport
+## Optional locations (planned)
 
-| Mode | Typical use |
-| --- | --- |
-| `walk` | Dense cores (old city, compact neighborhoods) |
-| `scooter` | Spread-out viewpoints, temples, countryside loops |
-
-A region usually needs **both**.
+`puzzle_chains.optional` marks a location as an extra (“Extra” label). The plan is for optional locations not to count toward zone completion; today they still count. Use sparingly.
 
 ## Out of product scope
 
-- Multi-day treks packaged as one trail
-- Experiences that require booking a tour operator / guide to access the core gameplay (seasonal guided ridge walks may still appear as a variant when playable)
-- A separate “routes only / no puzzles” product inside this app
+- Trails / ordered routes / secret-route adventures (legacy; not surfaced to players)
+- Multi-day treks
+- Experiences that require booking a tour operator / guide to access the core gameplay
+- A “routes only / no puzzles” product
 - Treasure rewards (optional system; not part of this content pipeline)
 
 ## Domain terms (fixed)
 
 - **region** — geographic grouping
-- **chain** — location (map pin); UI says “location”
+- **zone** — named geographic group of locations within a region; progress bucket
+- **chain** — location (map pin); UI may say “puzzle”
 - **step** — ordered clue/puzzle inside a location
-- **trail** — ordered playlist of locations (the adventure players browse and play)
-- **explore_visible** — when true, published location appears in Explore (may also be on trails)
+- **trail** — legacy ordered playlist of locations; do not author unless asked
+- **explore_visible** — legacy column name; true means the published location is shown on the player map

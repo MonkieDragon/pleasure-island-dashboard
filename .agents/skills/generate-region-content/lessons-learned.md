@@ -27,3 +27,8 @@ Format:
 - **Feedback:** Day-trip / multi-concept pitch felt unfocused; Explore hid anything on a trail, which fought “discover puzzles on the map.”
 - **Lesson:** Product is puzzle adventures + Explore. Shared pins use `explore_visible = true` (even when on trails). Trail-only narrative/exclusive beats use `explore_visible = false`. Same location+steps authoring; no second step system.
 - **Action:** Schema + dashboard toggle + Explore filter updated; catalog meta shows stops/puzzles; authoring skill reframed around adventures.
+
+## 2026-12-08 — Zones + puzzle locations replace trails
+- **Feedback:** The product is now one game loop: region map → zones → puzzle locations → steps. Trails, secret routes and game modes are gone from the player app.
+- **Lesson:** Author zones and locations, not trails. Every player-facing location belongs to exactly one zone and is playable in any order. The three 2026-09-19 entries above are trail-era and superseded; their puzzle-quality points still apply.
+- **Action:** Skill rewritten around a Phase 1 zone portfolio and Phase 2 per-zone locations/steps. Chiang Mai region file marked trail-era.

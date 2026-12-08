@@ -2,7 +2,7 @@ import L from "leaflet";
 
 /** Theme primary — matches app/theme.ts */
 const MAIN_FILL = "#1976d2";
-/** MUI warning orange for optional / side-find locations */
+/** MUI warning orange for optional locations */
 const OPTIONAL_FILL = "#ed6c02";
 const STROKE = "#ffffff";
 const MAIN_SIZE = 16;
@@ -27,7 +27,7 @@ function circleIcon(fill: string, size: number) {
 /** Shared marker for countries, regions, steps, treasures, drafts, and main locations. */
 export const mapMarkerIcon = circleIcon(MAIN_FILL, MAIN_SIZE);
 
-/** Smaller orange marker for optional (side find) locations. */
+/** Smaller orange marker for optional locations. */
 export const mapOptionalChainMarkerIcon = circleIcon(OPTIONAL_FILL, OPTIONAL_SIZE);
 
 export function chainMapMarkerIcon(optional: boolean, fill?: string | null) {

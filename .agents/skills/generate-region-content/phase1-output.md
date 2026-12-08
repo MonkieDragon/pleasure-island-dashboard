@@ -1,6 +1,6 @@
 # Phase 1 output
 
-Emit a **region adventure portfolio** only. No coordinates, step text, answers, or puzzle types.
+Emit a **region zone portfolio** only. No coordinates, step text, answers, or puzzle types.
 
 ## Markdown shape (default for review)
 
@@ -9,59 +9,58 @@ Emit a **region adventure portfolio** only. No coordinates, step text, answers, 
 
 **Status:** draft
 **Sources consulted:** (place clusters / geography; optional Reddit/blogs)
-**Assumptions:** (defaults for duration, pace, visitor type)
+**Assumptions:** (how players get around, visitor type, session length)
 
 ## Summary
-- N walk adventures, M scooter adventures
-- Must-sees covered; note shared spines across variants; list notable omissions and why
+- N zones, M locations
+- Must-sees covered; list notable omissions and why
 
-## Trails
+## Zones
 
-### 1. <Trail title>
-- **Mode:** walk | scooter
-- **Duration (rough):** e.g. half day / 3–4 hours
-- **Description:** 1–2 sentences (puzzle adventure framing, not a tour leaflet)
-- **Locations (ordered):**
-  1. <Name>
-  2. <Name>
-- **Why this adventure:** (geography / must-see cluster)
+### 1. <Zone name>
+- **Area:** where it is and roughly how big (e.g. “Lazi town and the falls road, ~10 km”)
+- **Getting around:** walk | scooter | mixed
+- **Session (rough):** e.g. half day to finish every location
+- **Locations:**
+  - <Name> — one line on why it is worth a puzzle
+  - <Name> — …
 - **Open questions:** (optional)
 
 ### 2. …
 
-## Rejected shapes
+## Rejected candidates
 | Candidate | Reason |
 | --- | --- |
-| … | tour-only / unsafe scooter / etc. |
+| … | tour-only / unsafe access / weak / etc. |
 
 ## Unassigned maybes
-- <Place> — why not fitted yet
+- <Place> — why not placed in a zone yet
 
-## Overlap check
-List locations shared across trails (expected for variant spines). Flag accidental duplicates within a single trail.
+## Coverage check
+Confirm every location sits in exactly one zone. Flag zones with fewer than 3 or more than ~12 locations.
 ```
 
 ## Optional JSON (same content)
 
 ```json
 {
-  "region": "Chiang Mai",
+  "region": "Siquijor",
   "status": "draft",
-  "trails": [
+  "zones": [
     {
-      "title": "string",
-      "transport_mode": "walk",
-      "duration_note": "string",
-      "description": "string",
-      "locations": ["string"]
+      "name": "string",
+      "area": "string",
+      "getting_around": "scooter",
+      "session_note": "string",
+      "locations": [{ "name": "string", "why": "string" }]
     }
   ],
-  "rejected_shapes": [{ "name": "string", "reason": "string" }],
+  "rejected": [{ "name": "string", "reason": "string" }],
   "unassigned_maybes": [{ "name": "string", "note": "string" }]
 }
 ```
 
 ## After emitting
 
-1. Stop and ask for review (add / remove / swap / approve).
+1. Stop and ask for review (add / remove / move / approve).
 2. Sync `regions/<slug>.md` draft sections to match.

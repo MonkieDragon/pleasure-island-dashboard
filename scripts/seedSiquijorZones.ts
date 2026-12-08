@@ -1,6 +1,6 @@
 /**
- * Idempotent seed: create six Siquijor Explore zones and assign locations
- * from trail membership (side finds → San Juan).
+ * Idempotent one-off seed: create six Siquijor zones and assign locations
+ * from their legacy trail membership (locations on no trail → San Juan).
  *
  * Prefer the linked SQL (service role may lack table grants):
  *   npx supabase db query --linked -f scripts/seed-siquijor-zones.sql
@@ -110,7 +110,7 @@ async function main() {
   if (chainsError) throw chainsError;
 
   let assignedFromTrail = 0;
-  let assignedSideFind = 0;
+  let assignedNoTrail = 0;
   let unchanged = 0;
 
   for (const chain of chains || []) {
@@ -126,7 +126,7 @@ async function main() {
       .eq("id", chain.id);
     if (updateError) throw updateError;
     if (fromTrail) assignedFromTrail += 1;
-    else assignedSideFind += 1;
+    else assignedNoTrail += 1;
   }
 
   console.log(
@@ -135,7 +135,7 @@ async function main() {
         region: region.name,
         zones: ZONE_SEEDS.map((s) => s.name),
         assignedFromTrail,
-        assignedSideFind,
+        assignedNoTrail,
         unchanged,
         totalChains: (chains || []).length,
       },

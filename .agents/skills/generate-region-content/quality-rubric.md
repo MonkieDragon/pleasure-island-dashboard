@@ -2,27 +2,25 @@
 
 Use this when drafting or revising portfolios and puzzles. Update from playtests via `lessons-learned.md`.
 
-## Good trail (adventure)
+## Good zone
 
-- Clear theme or geography (not a random pin scatter)
-- Fits in a day or less including travel for the assigned mode
-- Ordered stops make sense on a map (minimal backtracking)
-- Mix of payoff moments; not three near-identical temples in a row unless the trail’s point is a temple circuit
-- Description frames a **puzzle adventure** (walk vs scooter, vibe, roughly how long) — not a tour-leaflet itinerary
+- A real, nameable area players recognise (town, valley, coastal stretch) — not a random pin scatter
+- Finishable in a session including travel
+- Roughly 3–12 locations; enough to feel like progress, few enough to complete
+- Mix of payoff moments; not five near-identical churches unless that is the area’s character
 
-## Good location (stop)
+## Good location
 
 - Independently visitable
 - Worth a first-time visitor’s time
-- Distinct role on the trail (anchor / contrast / finale)
-- Enough on-site detail for at least one grounded step later
+- Stands alone: playable in any order, no dependency on other locations
+- Enough on-site detail for at least one grounded question step
 
 ## Good step / puzzle (Phase 2)
 
 - Grounded in what is actually at the place (prefer photos when available)
 - Solvable on-site without external trivia apps
 - Progressive hints when the step is a question type
-- Difficulty matches trail tone (family-friendly vs sharper challenge)
 - Prefer variety across a location: not five identical text answers
 - Avoid fake plaque text or invented history; if unsure, use observation tasks or mark “verify on site”
 
@@ -30,7 +28,7 @@ Use this when drafting or revising portfolios and puzzles. Update from playtests
 
 | Type | Prefer when |
 | --- | --- |
-| `info` | Arrival context, etiquette, how to find the next spot |
+| `info` | Arrival context, etiquette, where to look |
 | `text` / `number` | Readable detail on-site (sign, count, date, word) |
 | `multiple_choice` | Observation with plausible distractors |
 | `qr` | Real QR / code the player must find (only if it exists or you will place it) |
@@ -38,7 +36,7 @@ Use this when drafting or revising portfolios and puzzles. Update from playtests
 
 ## Anti-patterns
 
-- Isolated trail ideas that steal must-sees from a better day-shape
+- Info-only locations (nothing to solve)
 - Tour replication that keeps operator-only legs
 - Puzzles that require knowing history the site does not show
-- Overlong location chains (prefer fewer stronger steps)
+- Overlong step chains at one location (prefer fewer stronger steps)

@@ -2,15 +2,15 @@
 
 Living region memory for `generate-region-content`. Keep in sync with Phase 1 portfolio reviews.
 
-Product framing: **puzzle adventures** (not day-trip packages). Shared map pins stay Explore-visible; trail-only narrative/exclusive locations use `explore_visible = false` when authored.
+> **Trail-era file.** Chiang Mai was planned as trails (9 are still published in Supabase, 0 zones). The current product is zones + puzzle locations. The place research below (keep / maybe / never, access notes) still applies; the trail shapes are legacy and serve only as geography hints for future zones.
 
-## Phase 1 status
+## Phase 1 status (zones)
 
-`draft`
+`not_started`
 
 Allowed values: `not_started` | `draft` | `approved`
 
-## Draft adventure shapes
+## Legacy trail shapes (geography hints for zones)
 
 ### 1. Old City Icons
 - **Mode:** walk
@@ -60,11 +60,11 @@ Allowed values: `not_started` | `draft` | `approved`
 - **Atlas only (not on these trails):** Mae Ya Waterfall (long detour)
 - **Why:** Tour packages offer 1–3 day shapes; mutually exclusive long hikes are separate trails; skippable extras are optional stops.
 
-## Approved day shapes
+## Draft zones
 
-_(Empty until Phase 1 approved.)_
+_(Empty until a zone Phase 1 is run.)_
 
-## Rejected day shapes
+## Rejected shapes
 
 | Candidate | Reason |
 | --- | --- |
@@ -137,8 +137,6 @@ _(Empty until Phase 1 approved.)_
 
 ## Open questions
 
-- Add Mae Kampong as trail 7, or keep as maybe?
-- Fit Wat Umong — new short trail vs attach to Doi Suthep day (detour south of the mountain road)?
-- Is Mon Jam the right third Mae Sa stop, or prefer a different named anchor?
-- Include Wat Lok Moli on Old City Icons?
-- Cap portfolio at these 6 for v1, or add a southern Doi Kham half-day?
+- Zone split: does the walled city + markets make one zone or two? Is Doi Inthanon one zone or excluded as too spread out?
+- Place Mae Kampong, Wat Umong, Wat Lok Moli and Wat Phra That Doi Kham into zones, or keep as maybes?
+- 95 published locations have no zone yet; assign zones before Chiang Mai can show zone progress.

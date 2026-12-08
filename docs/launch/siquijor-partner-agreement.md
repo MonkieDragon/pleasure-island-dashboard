@@ -10,18 +10,18 @@ Plain-language draft for discussion with the Siquijor partner. Not legal advice;
 ## What each side owns
 
 - The app, dashboard, code, brand name and app-store listings belong to the platform owner. The partner has no ownership of, or claim on, the platform, and the platform owner may use it in other regions without sharing that revenue.
-- Siquijor trail content (routes, puzzles, tips) is jointly created. The platform owner may keep publishing it if the partnership ends (see "Ending the agreement").
+- Siquijor content (locations, zones, puzzles, tips) is jointly created. The platform owner may keep publishing it if the partnership ends (see "Ending the agreement").
 - The original Siquijor "puzzle adventure to a special place" concept came from the partner; this is acknowledged here.
 
 ## Revenue
 
-Revenue means **net** Siquijor revenue: money received for Siquijor trails after app-store / payment fees and taxes.
+Revenue means **net** Siquijor revenue: money received for Siquijor content after app-store / payment fees and taxes.
 
 Choose one tier before work starts:
 
 | Tier | Partner does | Partner share of net Siquijor revenue |
 | --- | --- | --- |
-| A. Full partner | Co-writes and finishes puzzles, picks finish spots, keeps clues working, sells at the port and hostels, signs up partner businesses | 50% |
+| A. Full partner | Co-writes and finishes puzzles, picks locations, keeps clues working, sells at the port and hostels, signs up partner businesses | 50% |
 | B. Sales partner | Sells at the port and hostels only (referral code / QR) | 20-30% |
 
 - Paid monthly once the month's share exceeds [PHP amount]; smaller amounts roll over.
@@ -33,12 +33,12 @@ Choose one tier before work starts:
 **Platform owner**
 
 - Builds and runs the app and dashboard, pays hosting and store fees.
-- Approves trails before they go live (quality, safety, route length).
+- Approves locations and zones before they go live (quality, safety, access).
 - Handles social media / video content where possible.
 
 **Partner (tier A)**
 
-- Writes or finishes puzzles for agreed stops; checks clues still work at least monthly in season.
+- Writes or finishes puzzles for agreed locations; checks clues still work at least monthly in season.
 - Reports closed businesses, broken clues and road problems within a week.
 - Runs on-island promotion: port poster, hostels, rental shops, partner cafes/bars.
 - Manages any local sub-partners (hostels, rental shops, bars) and pays their incentives from the partner share.
