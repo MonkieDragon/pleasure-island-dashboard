@@ -1,6 +1,6 @@
 # Siquijor content worksheet
 
-Field worksheet for the Siquijor launch content pass. Snapshot of the live project on 2026-12-08: 6 published zones, 44 published locations (all in a zone, none optional), 0 published trails. Only 11 locations have at least one question, and 2 of those are test rows. Most locations still have `place_type = other`.
+Field worksheet for the Siquijor launch content pass. Snapshot of the live project on 2026-12-08: 6 published zones, 44 locations (all in a zone, none optional), 0 published trails. Only 11 locations had at least one question (2 of them test rows), so the other 33 were unpublished the same day; they come back as their puzzles are written. South Coast currently has no published locations, so it is hidden on the player map. Most locations still have `place_type = other`.
 
 How players see it: the region map shows each zone as a cluster with progress ("Lazi 2/5"). Zooming in shows the zone’s location pins. Tapping a pin opens the location card (name, place type, image, directions). Solving every location in a zone shows the zone-complete screen, so **every location in a zone needs something to solve**.
 
